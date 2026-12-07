@@ -1,26 +1,75 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gn-primary: #0c2e1f;
+  --gn-primary-foreground: #ffffff;
+  --gn-accent: #1d9e75;
+  --gn-accent-foreground: #ffffff;
+  --gn-bg: #f6f5f1;
+  --gn-surface: #ffffff;
+  --gn-surface-sage: #eef3ef;
+  --gn-border: #e2e5df;
+  --gn-text: #111c16;
+  --gn-text-muted: #526359;
+  --gn-warning: #d97706;
+  --gn-error: #dc2626;
+  --gn-radius: 0.875rem;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.dark {
+  --gn-primary: #1d9e75;
+  --gn-primary-foreground: #071911;
+  --gn-accent: #34d399;
+  --gn-accent-foreground: #071911;
+  --gn-bg: #0b1410;
+  --gn-surface: #121f19;
+  --gn-surface-sage: #182921;
+  --gn-border: #23382d;
+  --gn-text: #f0f5f2;
+  --gn-text-muted: #98aea2;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  @media (min-width: 1024px) {
+    html {
+      font-size: 14px;
+    }
+  }
+
+  body {
+    background-color: var(--gn-bg);
+    color: var(--gn-text);
+    font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.gn-whatsapp-float {
+  right: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .gn-whatsapp-float {
+    right: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .gn-whatsapp-float {
+    right: max(3rem, calc((100vw - 1280px) / 2 - 0.5rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
