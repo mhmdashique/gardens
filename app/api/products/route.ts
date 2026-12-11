@@ -3,13 +3,13 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { apiError, apiSuccess } from "@/lib/api-response";
 
 export async function GET(req: NextRequest) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const page = Math.max(1, Number(searchParams.get("page") || "1"));
-    const pageSize = Math.min(48, Math.max(1, Number(searchParams.get("pageSize") || "12")));
-    const search = searchParams.get("search")?.trim();
-    const sort = searchParams.get("sort") || "popular";
+  const { searchParams } = new URL(req.url);
+  const page = Math.max(1, Number(searchParams.get("page") || "1"));
+  const pageSize = Math.min(48, Math.max(1, Number(searchParams.get("pageSize") || "12")));
+  const search = searchParams.get("search")?.trim();
+  const sort = searchParams.get("sort") || "popular";
 
+  try {
     let query = supabaseAdmin
       .from("products")
       .select("*, category:categories(id, name, slug), images:product_images(url, sort_order), inventory(available, low_stock_threshold)", {

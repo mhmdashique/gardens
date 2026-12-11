@@ -3,8 +3,9 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { apiSuccess, apiError } from "@/lib/api-response";
 
 export async function GET(req: NextRequest) {
+  const q = new URL(req.url).searchParams.get("q")?.trim() || "";
+
   try {
-    const q = new URL(req.url).searchParams.get("q")?.trim() || "";
     if (q.length < 2) return apiSuccess([]);
 
     const { data, error } = await supabaseAdmin
