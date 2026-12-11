@@ -44,7 +44,26 @@ export async function POST(req: NextRequest) {
       .eq("order_number", orderNumber)
       .single();
 
-    if (!order) return apiSuccess({ received: true });
+    if (!order) {
+      // Care tips purchases are not regular orders; update them separately.
+      if (orderNumber.startsWith("CARE-")) {
+        if (eventType === "PAYMENT_SUCCESS_WEBHOOK") {
+          await supabaseAdmin
+            .from("care_tip_purchases")
+            .update({ payment_status: "PAID", paid_at: new Date().toISOString() })
+            .eq("order_id", orderNumber);
+        } else if (
+          eventType === "PAYMENT_FAILED_WEBHOOK" ||
+          eventType === "PAYMENT_USER_DROPPED_WEBHOOK"
+        ) {
+          await supabaseAdmin
+            .from("care_tip_purchases")
+            .update({ payment_status: "FAILED" })
+            .eq("order_id", orderNumber);
+        }
+      }
+      return apiSuccess({ received: true });
+    }
 
     if (eventType === "PAYMENT_SUCCESS_WEBHOOK") {
       await supabaseAdmin

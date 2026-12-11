@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   ShoppingBag,
   PackageSearch,
@@ -10,34 +10,78 @@ import {
   X,
   Sprout,
   ArrowUpRight,
+  ChevronDown,
+  LifeBuoy,
+  Ticket,
+  type LucideIcon,
 } from "lucide-react";
 import { useGuestStore } from "@/hooks/use-guest-store";
 import { Container } from "@/components/ui/container";
 
-const NAV_LINKS = [
+type NavChild = {
+  href: string;
+  label: string;
+  description: string;
+  icon: LucideIcon;
+};
+
+type NavLink = {
+  href: string;
+  label: string;
+  children?: NavChild[];
+};
+
+const NAV_LINKS: NavLink[] = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
+  { href: "/plant-care-tips", label: "Care Tips" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
-  { href: "/support", label: "Help & Support" },
+  {
+    href: "/support",
+    label: "Help & Support",
+    children: [
+      {
+        href: "/support",
+        label: "Help Centre",
+        description: "FAQs and ways to reach us",
+        icon: LifeBuoy,
+      },
+      {
+        href: "/support/ticket",
+        label: "Track Your Ticket",
+        description: "Follow your support request",
+        icon: Ticket,
+      },
+    ],
+  },
 ];
 
-const MOBILE_LINKS = [
+type MobileLink = { href: string; label: string; nested?: boolean };
+
+const MOBILE_LINKS: MobileLink[] = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop All" },
+  { href: "/plant-care-tips", label: "Plant Care Tips" },
   { href: "/track", label: "Track Order" },
   { href: "/support", label: "Help Center" },
+  { href: "/support/ticket", label: "Track Your Ticket", nested: true },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
-  const { cart, setCartOpen } = useGuestStore();
+  const { cart, cartPulse, setCartOpen } = useGuestStore();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
 
-  useEffect(() => setMounted(true), []);
+  // False during SSR and hydration, true on the client afterwards.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
 
   const cartCount = mounted ? cart.reduce((acc, i) => acc + i.quantity, 0) : 0;
 
@@ -75,6 +119,77 @@ export function Navbar() {
             {NAV_LINKS.map((link) => {
               const active =
                 link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+
+              if (link.children) {
+                return (
+                  <div
+                    key={link.href}
+                    className="relative"
+                    onMouseEnter={() => setSupportOpen(true)}
+                    onMouseLeave={() => setSupportOpen(false)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") setSupportOpen(false);
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSupportOpen((open) => !open)}
+                      aria-expanded={supportOpen}
+                      aria-haspopup="menu"
+                      className={`relative flex items-center gap-1 rounded-full px-4 py-2 text-sm transition-colors ${
+                        active || supportOpen
+                          ? "font-semibold text-[var(--gn-primary)]"
+                          : "font-medium text-[var(--gn-text)] hover:text-[var(--gn-primary)]"
+                      }`}
+                    >
+                      {link.label}
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                          supportOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                      <span
+                        className={`absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-[var(--gn-primary)] transition-transform duration-300 ${
+                          active ? "scale-x-100" : "scale-x-0"
+                        }`}
+                      />
+                    </button>
+
+                    <div
+                      role="menu"
+                      className={`absolute left-1/2 top-full w-64 -translate-x-1/2 pt-2 transition-all duration-200 ${
+                        supportOpen
+                          ? "visible translate-y-0 opacity-100"
+                          : "invisible -translate-y-1 opacity-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-surface)] p-1.5 shadow-[0_24px_60px_-30px_rgba(12,46,31,0.5)]">
+                        {link.children.map((child) => (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            role="menuitem"
+                            onClick={() => setSupportOpen(false)}
+                            className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[var(--gn-surface-sage)]"
+                          >
+                            <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--gn-surface-sage)] text-[var(--gn-primary)] transition-colors group-hover:bg-[var(--gn-surface)]">
+                              <child.icon className="h-4 w-4" />
+                            </span>
+                            <span>
+                              <span className="block text-sm font-semibold text-[var(--gn-text)]">
+                                {child.label}
+                              </span>
+                              <span className="mt-0.5 block text-xs text-[var(--gn-text-muted)]">
+                                {child.description}
+                              </span>
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
 
               return (
                 <Link
@@ -115,10 +230,17 @@ export function Navbar() {
               className="inline-flex items-center gap-2 rounded-full bg-[var(--gn-primary)] py-1.5 pl-3.5 pr-1.5 text-[13px] font-semibold text-white shadow-[0_12px_30px_-16px_rgba(12,46,31,0.9)] transition-all hover:opacity-95"
               aria-label="Open cart"
             >
-              <ShoppingBag className="h-4 w-4" />
-              <span>Cart</span>
-              <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-white/15 px-1.5 text-[11px] tabular-nums">
-                {cartCount}
+              <span
+                key={cartPulse}
+                className={`inline-flex items-center gap-2 ${
+                  cartPulse > 0 ? "gn-cart-pop" : ""
+                }`}
+              >
+                <ShoppingBag className="h-4 w-4" />
+                <span>Cart</span>
+                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-white/15 px-1.5 text-[11px] tabular-nums">
+                  {cartCount}
+                </span>
               </span>
             </button>
           </div>
@@ -133,9 +255,16 @@ export function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className="group flex items-center justify-between rounded-2xl px-4 py-3 text-[15px] font-medium text-[var(--gn-text)] transition-colors hover:bg-[var(--gn-surface-sage)]"
+                  className={`group flex items-center justify-between rounded-2xl py-3 pr-4 font-medium text-[var(--gn-text)] transition-colors hover:bg-[var(--gn-surface-sage)] ${
+                    link.nested ? "ml-4 pl-8 text-sm" : "pl-4 text-[15px]"
+                  }`}
                 >
-                  <span>{link.label}</span>
+                  <span className="flex items-center gap-2">
+                    {link.nested && (
+                      <Ticket className="h-4 w-4 text-[var(--gn-text-muted)]" />
+                    )}
+                    {link.label}
+                  </span>
                   <ArrowUpRight className="h-4 w-4 text-[var(--gn-text-muted)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </Link>
               ))}

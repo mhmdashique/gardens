@@ -42,7 +42,7 @@ export default function WishlistPage() {
               <button
                 type="button"
                 onClick={() => toggleWishlist(id)}
-                className="text-xs font-semibold text-red-600 hover:underline"
+                className="rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:border-red-300 hover:bg-red-100"
               >
                 Remove
               </button>

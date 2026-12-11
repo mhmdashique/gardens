@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabase";
 import { normalizePhone } from "@/lib/utils";
+import { getGrowBagVariantSize } from "@/lib/catalog-data";
 
 export interface CartItemInput {
   productId: string;
@@ -35,7 +36,7 @@ export async function priceCartItems(items: CartItemInput[]): Promise<{
   for (const item of items) {
     const { data: product } = await supabaseAdmin
       .from("products")
-      .select("*, images:product_images(*), inventory(*), variants:product_variants(*)")
+      .select("*, category:categories(slug), images:product_images(*), inventory(*), variants:product_variants(*)")
       .eq("id", item.productId)
       .is("deleted_at", null)
       .single();
@@ -48,12 +49,22 @@ export async function priceCartItems(items: CartItemInput[]): Promise<{
     let unitPrice = Number(product.sale_price ?? product.regular_price);
     let sku = product.sku;
     let variantName: string | null = null;
+    let variantId: string | null = item.variantId ?? null;
     const inv = Array.isArray(product.inventory) ? product.inventory[0] : product.inventory;
     let availableStock = inv?.available ?? 0;
     const imgs = (product.images || []) as Array<{ url: string; is_cover: boolean }>;
     let imageUrl = imgs.find((i) => i.is_cover)?.url ?? imgs[0]?.url ?? null;
 
-    if (item.variantId) {
+    const growBagSize = getGrowBagVariantSize(item.variantId);
+    if (growBagSize) {
+      if (product.pricing_type !== "PER_KG" || product.category?.slug !== "grow-bags") {
+        hasStockIssue = true;
+        continue;
+      }
+      variantName = growBagSize;
+      variantId = null;
+      unitPrice = Number(product.price_per_kg ?? product.regular_price);
+    } else if (item.variantId) {
       const variants = (product.variants || []) as Array<{
         id: string;
         name: string;
@@ -87,7 +98,7 @@ export async function priceCartItems(items: CartItemInput[]): Promise<{
 
     pricedItems.push({
       productId: product.id,
-      variantId: item.variantId ?? null,
+      variantId,
       name: product.name,
       sku,
       slug: product.slug,

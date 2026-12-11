@@ -26,7 +26,7 @@ function localSku(slug: string) {
 
 function localDescription(product: ProductCardData) {
   if (product.isPerKg || product.category?.slug === "grow-bags") {
-    return "Heavy-duty, UV-stabilized HDPE grow bags made for terrace and kitchen gardens. Priced per kilogram — pick your weight, and we will pack it fresh from our nursery.";
+    return "Heavy-duty, UV-stabilized HDPE grow bags made for terrace and kitchen gardens. Choose your preferred size variant; the same ₹170 per kg offer price (MRP ₹249) applies to every size.";
   }
   return `${product.name} is hand-picked from our nursery and carefully packed to arrive healthy and ready to grow. An easy, beautiful addition to your home, balcony, or garden — delivered straight to your door.`;
 }
@@ -45,13 +45,13 @@ function buildLocalDetail(product: ProductCardData): DetailProduct {
     slug: product.slug,
     sku,
     shortDesc: isGrowBag
-      ? "UV-stabilized HDPE grow bags — priced per kilogram."
+      ? "UV-stabilized HDPE grow bags — choose your preferred size variant."
       : `${product.category?.name ?? "Plant"} · Nursery-fresh and ready to grow.`,
     description: localDescription(product),
     regularPrice: regular,
     salePrice: sale,
     pricingType: isGrowBag ? "PER_KG" : "FIXED",
-    pricePerKg: isGrowBag ? regular : null,
+    pricePerKg: isGrowBag ? (sale ?? regular) : null,
     availableStock: stock,
     images: [{ id: `${product.id}-image`, url: imageUrl, altText: product.name }],
     variants: isGrowBag
@@ -68,7 +68,7 @@ function buildLocalDetail(product: ProductCardData): DetailProduct {
     attributes: isGrowBag
       ? [
           { key: "material", label: "Material", value: "UV-stabilized HDPE" },
-          { key: "price", label: "Price", value: "₹170 per kg" },
+          { key: "price", label: "Price", value: "₹170 per kg (MRP ₹249)" },
           { key: "best-for", label: "Best For", value: "Terrace & kitchen gardens" },
           { key: "delivery", label: "Delivery", value: "2–5 business days" },
         ]

@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "tsx prisma/seed.ts",
+    "admin:create": "tsx scripts/create-admin.ts",
+    "db:check": "tsx scripts/db-check.ts",
+    "seed": "tsx scripts/seed-storefront.ts",
     "test": "vitest run"
   },
   "dependencies": {

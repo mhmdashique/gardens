@@ -33,6 +33,8 @@ interface GuestStoreState {
   recentSearches: string[];
   savedDetails: SavedCustomerDetails | null;
   isCartOpen: boolean;
+  /** Increments on every add-to-cart so the navbar can replay its pop animation. */
+  cartPulse: number;
 
   setCartOpen: (open: boolean) => void;
   addToCart: (item: GuestCartItem) => void;
@@ -55,6 +57,7 @@ export const useGuestStore = create<GuestStoreState>()(
       recentSearches: [],
       savedDetails: null,
       isCartOpen: false,
+      cartPulse: 0,
 
       setCartOpen: (open) => set({ isCartOpen: open }),
 
@@ -69,10 +72,10 @@ export const useGuestStore = create<GuestStoreState>()(
                 ? { ...c, quantity: c.quantity + item.quantity }
                 : c
             ),
-            isCartOpen: true,
+            cartPulse: get().cartPulse + 1,
           });
         } else {
-          set({ cart: [...get().cart, item], isCartOpen: true });
+          set({ cart: [...get().cart, item], cartPulse: get().cartPulse + 1 });
         }
       },
 

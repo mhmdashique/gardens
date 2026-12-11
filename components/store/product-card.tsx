@@ -111,7 +111,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         )}
 
         <div className="mt-auto pt-4">
-          <div className="flex items-end justify-between gap-3">
+          <div
+            className={`flex items-end justify-between gap-3 ${
+              isPerKg ? "flex-col items-stretch gap-2.5" : ""
+            }`}
+          >
             <div>
               <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--gn-text-muted)]">
                 {isPerKg ? "Per kg" : "From"}
@@ -128,27 +132,37 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               </div>
             </div>
 
-            <button
-              type="button"
-              disabled={!inStock}
-              onClick={() =>
-                addToCart({
-                  productId: product.id,
-                  variantId: isPerKg ? "1kg" : null,
-                  variantName: isPerKg ? "1 kg (₹170/kg)" : null,
-                  name: product.name,
-                  slug: product.slug,
-                  imageUrl,
-                  unitPrice: displayPrice,
-                  quantity: 1,
-                  weightKg: isPerKg ? 1 : null,
-                })
-              }
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--gn-primary)] px-4 py-2.5 text-[11px] font-semibold text-white shadow-[0_12px_26px_-16px_rgba(12,46,31,0.9)] transition-all hover:gap-2 hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ShoppingBag className="h-3.5 w-3.5" />
-              Add
-            </button>
+            {isPerKg ? (
+              <Link
+                href={`/products/${product.slug}`}
+                className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--gn-primary)] px-4 py-2.5 text-[11px] font-semibold text-white shadow-[0_12px_26px_-16px_rgba(12,46,31,0.9)] transition-all hover:gap-2 hover:opacity-95"
+              >
+                <ShoppingBag className="h-3.5 w-3.5" />
+                Choose Variant
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled={!inStock}
+                onClick={() =>
+                  addToCart({
+                    productId: product.id,
+                    variantId: null,
+                    variantName: null,
+                    name: product.name,
+                    slug: product.slug,
+                    imageUrl,
+                    unitPrice: displayPrice,
+                    quantity: 1,
+                    weightKg: null,
+                  })
+                }
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--gn-primary)] px-4 py-2.5 text-[11px] font-semibold text-white shadow-[0_12px_26px_-16px_rgba(12,46,31,0.9)] transition-all hover:gap-2 hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[var(--gn-border)] disabled:text-[var(--gn-text-muted)] disabled:shadow-none"
+              >
+                <ShoppingBag className="h-3.5 w-3.5" />
+                Add
+              </button>
+            )}
           </div>
         </div>
       </div>

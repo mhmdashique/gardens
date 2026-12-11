@@ -3,6 +3,10 @@ import crypto from "crypto";
 import { normalizePhone, generateOrderNumber } from "../lib/utils";
 import { verifyCashfreeWebhookSignature } from "../lib/cashfree";
 import { checkRateLimit } from "../lib/rate-limit";
+import {
+  GROW_BAG_VARIANT_ID_PREFIX,
+  getGrowBagVariantSize,
+} from "../lib/catalog-data";
 
 describe("GreenNest Core Utilities", () => {
   it("normalizes Indian phone numbers to last 10 digits", () => {
@@ -36,5 +40,11 @@ describe("GreenNest Core Utilities", () => {
     expect(checkRateLimit(key, 2, 10000).allowed).toBe(true);
     expect(checkRateLimit(key, 2, 10000).allowed).toBe(true);
     expect(checkRateLimit(key, 2, 10000).allowed).toBe(false);
+  });
+
+  it("only accepts grow-bag size variants from the size guide", () => {
+    expect(getGrowBagVariantSize(`${GROW_BAG_VARIANT_ID_PREFIX}6 × 6`)).toBe("6 × 6");
+    expect(getGrowBagVariantSize(`${GROW_BAG_VARIANT_ID_PREFIX}unknown`)).toBeNull();
+    expect(getGrowBagVariantSize("database-variant-id")).toBeNull();
   });
 });

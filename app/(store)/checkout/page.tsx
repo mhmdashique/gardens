@@ -1,12 +1,32 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { load } from "@cashfreepayments/cashfree-js";
-import { MapPin, ShieldCheck, Lock, Loader2, CheckCircle2 } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Banknote,
+  CheckCircle2,
+  CreditCard,
+  Loader2,
+  LocateFixed,
+  Lock,
+  MapPin,
+  ShieldCheck,
+  ShoppingBag,
+  Tag,
+  Truck,
+  User,
+} from "lucide-react";
 import { useGuestStore } from "@/hooks/use-guest-store";
 import { formatINR } from "@/lib/utils";
 import { Container } from "@/components/ui/container";
+
+const inputClass =
+  "mt-1 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-3.5 py-2.5 text-sm outline-none transition focus:border-[var(--gn-accent)]";
+const labelClass = "text-xs font-medium text-[var(--gn-text-muted)]";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -50,6 +70,7 @@ export default function CheckoutPage() {
 
   if (!mounted) return null;
 
+  const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
   const shipping = subtotal >= 999 || subtotal === 0 ? 0 : 79;
   const total = Math.max(0, subtotal - discount + shipping);
@@ -208,154 +229,217 @@ export default function CheckoutPage() {
 
   if (cart.length === 0) {
     return (
-      <Container className="py-20 text-center lg:py-28">
-        <h1 className="text-2xl font-bold text-[var(--gn-primary)]">Your cart is empty</h1>
-        <p className="mt-2 text-sm text-[var(--gn-text-muted)]">Add plants or grow bags before checking out.</p>
+      <Container className="py-16 lg:py-24">
+        <div className="gn-rise mx-auto max-w-xl rounded-[32px] border border-[var(--gn-border)] bg-[var(--gn-surface)] px-6 py-16 text-center">
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--gn-surface-sage)] text-[var(--gn-accent)]">
+            <ShoppingBag className="h-7 w-7" />
+          </span>
+          <h1 className="mt-5 text-2xl font-bold text-[var(--gn-primary)]">Your cart is empty</h1>
+          <p className="mt-2 text-sm text-[var(--gn-text-muted)]">
+            Add plants or grow bags before checking out.
+          </p>
+          <Link
+            href="/shop"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--gn-primary)] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            Browse plants <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </Container>
     );
   }
 
   return (
-    <Container className="py-20 lg:py-28">
-      <div className="mb-10 flex items-center justify-between">
+    <Container className="py-12 lg:py-20">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-[var(--gn-primary)]">Guest Checkout</h1>
-          <p className="mt-1 text-sm text-[var(--gn-text-muted)]">
-            No account or password needed. Fast, secure checkout.
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gn-accent)]">
+            Guest checkout
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--gn-primary)] sm:text-4xl">
+            Complete your order
+          </h1>
+          <p className="mt-1.5 text-sm text-[var(--gn-text-muted)]">
+            No account needed — we&apos;ll confirm on WhatsApp and email.
           </p>
         </div>
-        <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-          <Lock className="h-4 w-4" /> 256-bit Encrypted
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--gn-border)] bg-[var(--gn-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--gn-text-muted)]">
+          <Lock className="h-4 w-4 text-[var(--gn-accent)]" /> Secure &amp; encrypted
         </span>
       </div>
 
       {error && (
-        <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
+        <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          {/* 1. Customer Info */}
-          <section className="rounded-3xl border border-[var(--gn-border)] bg-[var(--gn-surface)] p-6">
-            <h2 className="text-lg font-bold text-[var(--gn-primary)]">1. Contact Details</h2>
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <form
+        onSubmit={handleSubmit}
+        className="mt-8 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]"
+      >
+        <div className="space-y-5">
+          {/* 1. Contact */}
+          <section className="gn-rise rounded-[26px] border border-[var(--gn-border)] bg-[var(--gn-surface)] p-5 sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--gn-surface-sage)] text-[var(--gn-accent)]">
+                <User className="h-5 w-5" />
+              </span>
               <div>
-                <label className="text-xs font-medium text-[var(--gn-text-muted)]">Full Name *</label>
+                <h2 className="text-base font-bold text-[var(--gn-primary)]">Contact details</h2>
+                <p className="text-xs text-[var(--gn-text-muted)]">For order updates and delivery calls</p>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className={labelClass}>Full name *</label>
                 <input
                   required
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-3.5 py-2.5 text-sm"
+                  placeholder="Your name"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[var(--gn-text-muted)]">Phone Number *</label>
+                <label className={labelClass}>Phone number *</label>
                 <input
                   required
                   type="tel"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="10-digit mobile number"
-                  className="mt-1 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-3.5 py-2.5 text-sm"
+                  className={inputClass}
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="text-xs font-medium text-[var(--gn-text-muted)]">Email (for order confirmation & invoice)</label>
+                <label className={labelClass}>Email (order confirmation &amp; invoice)</label>
                 <input
                   type="email"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-3.5 py-2.5 text-sm"
+                  placeholder="you@example.com"
+                  className={inputClass}
                 />
               </div>
             </div>
           </section>
 
-          {/* 2. Delivery Address */}
-          <section className="rounded-3xl border border-[var(--gn-border)] bg-[var(--gn-surface)] p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-[var(--gn-primary)]">2. Delivery Address</h2>
+          {/* 2. Delivery */}
+          <section className="gn-rise rounded-[26px] border border-[var(--gn-border)] bg-[var(--gn-surface)] p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--gn-surface-sage)] text-[var(--gn-accent)]">
+                  <MapPin className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-base font-bold text-[var(--gn-primary)]">Delivery address</h2>
+                  <p className="text-xs text-[var(--gn-text-muted)]">Where should we send your plants?</p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={handleUseLocation}
                 disabled={locating}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--gn-surface-sage)] px-3.5 py-2 text-xs font-semibold text-[var(--gn-primary)] hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--gn-surface-sage)] px-3.5 py-2 text-xs font-semibold text-[var(--gn-primary)] transition hover:opacity-90 disabled:opacity-60"
               >
-                {locating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MapPin className="h-3.5 w-3.5" />}
-                Use my current location
+                {locating ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <LocateFixed className="h-3.5 w-3.5" />
+                )}
+                Use my location
               </button>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="text-xs font-medium text-[var(--gn-text-muted)]">Street / House / Flat *</label>
+                <label className={labelClass}>Street / house / flat *</label>
                 <input
                   required
                   value={shippingStreet}
                   onChange={(e) => setShippingStreet(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-3.5 py-2.5 text-sm"
+                  placeholder="Building, street, area"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[var(--gn-text-muted)]">Landmark (Optional)</label>
+                <label className={labelClass}>Landmark (optional)</label>
                 <input
                   value={shippingLandmark}
                   onChange={(e) => setShippingLandmark(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-3.5 py-2.5 text-sm"
+                  placeholder="Near a park, temple, etc."
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[var(--gn-text-muted)]">PIN Code *</label>
+                <label className={labelClass}>PIN code *</label>
                 <input
                   required
                   maxLength={6}
+                  inputMode="numeric"
                   value={shippingPincode}
                   onChange={(e) => handleCheckPincode(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-3.5 py-2.5 text-sm"
+                  placeholder="6-digit PIN"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[var(--gn-text-muted)]">City *</label>
+                <label className={labelClass}>City *</label>
                 <input
                   required
                   value={shippingCity}
                   onChange={(e) => setShippingCity(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-3.5 py-2.5 text-sm"
+                  placeholder="City"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-[var(--gn-text-muted)]">State *</label>
+                <label className={labelClass}>State *</label>
                 <input
                   required
                   value={shippingState}
                   onChange={(e) => setShippingState(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-3.5 py-2.5 text-sm"
+                  placeholder="State"
+                  className={inputClass}
                 />
               </div>
             </div>
 
-            <label className="mt-4 flex items-center gap-2 text-xs text-[var(--gn-text-muted)]">
+            <label className="mt-4 flex items-start gap-3 rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-bg)] p-3.5">
               <input
                 type="checkbox"
                 checked={rememberDetails}
                 onChange={(e) => setRememberDetails(e.target.checked)}
-                className="rounded"
+                className="mt-0.5 h-4 w-4 accent-[var(--gn-accent)]"
               />
-              Remember my details on this device for faster future checkouts
+              <span className="text-xs leading-relaxed text-[var(--gn-text-muted)]">
+                Remember these details on this device for a faster checkout next time. Stored only in
+                your browser.
+              </span>
             </label>
           </section>
 
-          {/* 3. Payment Method */}
-          <section className="rounded-3xl border border-[var(--gn-border)] bg-[var(--gn-surface)] p-6">
-            <h2 className="text-lg font-bold text-[var(--gn-primary)]">3. Payment Method</h2>
-            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* 3. Payment */}
+          <section className="gn-rise rounded-[26px] border border-[var(--gn-border)] bg-[var(--gn-surface)] p-5 sm:p-6">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--gn-surface-sage)] text-[var(--gn-accent)]">
+                <CreditCard className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="text-base font-bold text-[var(--gn-primary)]">Payment method</h2>
+                <p className="text-xs text-[var(--gn-text-muted)]">All online payments are encrypted</p>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label
-                className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 ${
+                className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
                   paymentMethod === "CASHFREE"
-                    ? "border-[var(--gn-primary)] bg-[var(--gn-surface-sage)]"
-                    : "border-[var(--gn-border)]"
+                    ? "border-[var(--gn-primary)] bg-[var(--gn-surface-sage)] ring-1 ring-[var(--gn-primary)]/20"
+                    : "border-[var(--gn-border)] hover:border-[var(--gn-accent)]/60"
                 }`}
               >
                 <input
@@ -363,20 +447,28 @@ export default function CheckoutPage() {
                   name="paymentMethod"
                   checked={paymentMethod === "CASHFREE"}
                   onChange={() => setPaymentMethod("CASHFREE")}
-                  className="mt-1"
+                  className="mt-1 h-4 w-4 accent-[var(--gn-accent)]"
                 />
                 <div>
-                  <p className="text-sm font-semibold">Pay Online (Cashfree)</p>
-                  <p className="text-xs text-[var(--gn-text-muted)]">UPI, Credit/Debit Card, NetBanking, Wallets</p>
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-[var(--gn-primary)]">
+                    <ShieldCheck className="h-4 w-4 text-[var(--gn-accent)]" /> Pay online
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--gn-text-muted)]">
+                    UPI, credit/debit card, net banking &amp; wallets via Cashfree.
+                  </p>
                 </div>
               </label>
 
               <label
-                className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 ${
+                className={`flex items-start gap-3 rounded-2xl border p-4 transition ${
                   paymentMethod === "COD"
-                    ? "border-[var(--gn-primary)] bg-[var(--gn-surface-sage)]"
+                    ? "border-[var(--gn-primary)] bg-[var(--gn-surface-sage)] ring-1 ring-[var(--gn-primary)]/20"
                     : "border-[var(--gn-border)]"
-                } ${!codEligible ? "opacity-50 cursor-not-allowed" : ""}`}
+                } ${
+                  codEligible
+                    ? "cursor-pointer hover:border-[var(--gn-accent)]/60"
+                    : "cursor-not-allowed opacity-50"
+                }`}
               >
                 <input
                   type="radio"
@@ -384,12 +476,16 @@ export default function CheckoutPage() {
                   disabled={!codEligible}
                   checked={paymentMethod === "COD"}
                   onChange={() => setPaymentMethod("COD")}
-                  className="mt-1"
+                  className="mt-1 h-4 w-4 accent-[var(--gn-accent)]"
                 />
                 <div>
-                  <p className="text-sm font-semibold">Cash on Delivery (COD)</p>
-                  <p className="text-xs text-[var(--gn-text-muted)]">
-                    {codEligible ? "Pay cash when your plants arrive" : "Not available for this PIN code"}
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-[var(--gn-primary)]">
+                    <Banknote className="h-4 w-4 text-[var(--gn-accent)]" /> Cash on delivery
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--gn-text-muted)]">
+                    {codEligible
+                      ? "Pay in cash when your plants arrive."
+                      : "Not available for this PIN code."}
                   </p>
                 </div>
               </label>
@@ -397,81 +493,130 @@ export default function CheckoutPage() {
           </section>
         </div>
 
-        {/* Sticky Order Summary */}
-        <div className="h-fit rounded-3xl border border-[var(--gn-border)] bg-[var(--gn-surface)] p-6 lg:sticky lg:top-24">
-          <h2 className="text-lg font-bold text-[var(--gn-primary)]">Order Summary</h2>
-          <div className="mt-4 space-y-3">
-            {cart.map((i) => (
-              <div key={`${i.productId}-${i.variantId ?? "base"}`} className="flex justify-between text-sm">
-                <span className="line-clamp-1 flex-1 pr-2">
-                  {i.name} × {i.quantity}
-                </span>
-                <span className="font-semibold tabular-nums">{formatINR(i.unitPrice * i.quantity)}</span>
-              </div>
-            ))}
+        {/* Summary */}
+        <aside className="gn-rise rounded-[26px] border border-[var(--gn-border)] bg-[var(--gn-surface)] p-5 sm:p-6 lg:sticky lg:top-28">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-[var(--gn-primary)]">Order summary</h2>
+            <span className="rounded-full bg-[var(--gn-surface-sage)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--gn-text-muted)]">
+              {itemCount} {itemCount === 1 ? "item" : "items"}
+            </span>
           </div>
 
+          <ul className="mt-4 max-h-[280px] space-y-3 overflow-y-auto pr-1">
+            {cart.map((item) => (
+              <li
+                key={`${item.productId}-${item.variantId ?? "base"}`}
+                className="flex items-center gap-3"
+              >
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--gn-surface-sage)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={
+                      item.imageUrl ||
+                      "https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=200&q=80"
+                    }
+                    alt={item.name}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-1 text-sm font-medium text-[var(--gn-primary)]">{item.name}</p>
+                  <p className="text-xs text-[var(--gn-text-muted)]">
+                    {item.variantName || "Standard"} · Qty {item.quantity}
+                  </p>
+                </div>
+                <span className="text-sm font-semibold tabular-nums text-[var(--gn-primary)]">
+                  {formatINR(item.unitPrice * item.quantity)}
+                </span>
+              </li>
+            ))}
+          </ul>
+
           <div className="mt-4 flex gap-2 border-t border-[var(--gn-border)] pt-4">
-            <input
-              type="text"
-              value={couponCode}
-              onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-              placeholder="Coupon code"
-              className="flex-1 rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-3 py-2 text-sm"
-            />
+            <div className="relative flex-1">
+              <Tag className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gn-text-muted)]" />
+              <input
+                type="text"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                placeholder="Coupon code"
+                className="w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[var(--gn-accent)]"
+              />
+            </div>
             <button
               type="button"
               onClick={applyCoupon}
-              className="rounded-xl bg-[var(--gn-surface-sage)] px-4 py-2 text-xs font-semibold text-[var(--gn-primary)]"
+              className="rounded-xl bg-[var(--gn-surface-sage)] px-4 py-2 text-xs font-semibold text-[var(--gn-primary)] transition hover:opacity-90"
             >
               Apply
             </button>
           </div>
-          {couponMsg && <p className="mt-1.5 text-xs text-[var(--gn-accent)]">{couponMsg}</p>}
+          {couponMsg && <p className="mt-1.5 text-xs font-medium text-[var(--gn-accent)]">{couponMsg}</p>}
 
-          <dl className="mt-4 space-y-2 border-t border-[var(--gn-border)] pt-4 text-sm">
+          <dl className="mt-4 space-y-3 border-t border-[var(--gn-border)] pt-4 text-sm">
             <div className="flex justify-between">
               <dt className="text-[var(--gn-text-muted)]">Subtotal</dt>
-              <dd className="tabular-nums">{formatINR(subtotal)}</dd>
+              <dd className="font-semibold tabular-nums">{formatINR(subtotal)}</dd>
             </div>
             {discount > 0 && (
               <div className="flex justify-between text-emerald-700">
                 <dt>Discount</dt>
-                <dd className="tabular-nums">-{formatINR(discount)}</dd>
+                <dd className="font-semibold tabular-nums">-{formatINR(discount)}</dd>
               </div>
             )}
             <div className="flex justify-between">
-              <dt className="text-[var(--gn-text-muted)]">Shipping</dt>
-              <dd className="tabular-nums">{shipping === 0 ? "Free" : formatINR(shipping)}</dd>
+              <dt className="text-[var(--gn-text-muted)]">Delivery</dt>
+              <dd className="font-semibold tabular-nums">
+                {shipping === 0 ? (
+                  <span className="text-[var(--gn-accent)]">Free</span>
+                ) : (
+                  formatINR(shipping)
+                )}
+              </dd>
             </div>
-            <div className="flex justify-between border-t border-[var(--gn-border)] pt-3 text-base font-bold text-[var(--gn-primary)]">
-              <dt>Total</dt>
-              <dd className="tabular-nums">{formatINR(total)}</dd>
+            <div className="flex items-baseline justify-between border-t border-[var(--gn-border)] pt-3">
+              <dt className="text-base font-bold text-[var(--gn-primary)]">Total</dt>
+              <dd className="text-xl font-bold tabular-nums text-[var(--gn-primary)]">
+                {formatINR(total)}
+              </dd>
             </div>
           </dl>
 
           <button
             type="submit"
             disabled={submitting}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--gn-primary)] py-3.5 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-60"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--gn-primary)] py-3.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[var(--gn-border)] disabled:text-[var(--gn-text-muted)]"
           >
             {submitting ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" /> Processing...
+                <Loader2 className="h-4 w-4 animate-spin" /> Processing…
               </>
             ) : (
               <>
                 <CheckCircle2 className="h-4 w-4" />
-                {paymentMethod === "CASHFREE" ? `Pay ${formatINR(total)}` : `Place COD Order (${formatINR(total)})`}
+                {paymentMethod === "CASHFREE"
+                  ? `Pay ${formatINR(total)} securely`
+                  : `Place COD order · ${formatINR(total)}`}
               </>
             )}
           </button>
 
-          <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[var(--gn-text-muted)]">
-            <ShieldCheck className="h-4 w-4 text-[var(--gn-accent)]" />
-            Safe & live-plant transit guarantee
+          <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11px] text-[var(--gn-text-muted)]">
+            <Lock className="h-3.5 w-3.5 text-[var(--gn-accent)]" />
+            Guest checkout · No account needed
           </p>
-        </div>
+
+          <ul className="mt-5 space-y-2.5 border-t border-[var(--gn-border)] pt-4 text-xs text-[var(--gn-text-muted)]">
+            <li className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[var(--gn-accent)]" />
+              Safe &amp; secure — Cashfree protected
+            </li>
+            <li className="flex items-center gap-2">
+              <Truck className="h-4 w-4 text-[var(--gn-accent)]" />
+              Live-plant transit guarantee
+            </li>
+          </ul>
+        </aside>
       </form>
     </Container>
   );

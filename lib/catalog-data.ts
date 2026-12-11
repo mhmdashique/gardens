@@ -28,6 +28,15 @@ export const GROW_BAG_SIZE_GUIDE = [
   { size: "24 × 24", plants: "Fruit plants" },
 ];
 
+export const GROW_BAG_VARIANT_ID_PREFIX = "grow-bag-size:";
+
+export function getGrowBagVariantSize(variantId: string | null | undefined): string | null {
+  if (!variantId?.startsWith(GROW_BAG_VARIANT_ID_PREFIX)) return null;
+
+  const size = variantId.slice(GROW_BAG_VARIANT_ID_PREFIX.length);
+  return GROW_BAG_SIZE_GUIDE.some((variant) => variant.size === size) ? size : null;
+}
+
 export const LOCAL_CATALOG_PRODUCTS: ProductCardData[] = [
   {
     id: "local-aloevera",
@@ -124,7 +133,7 @@ export const LOCAL_CATALOG_PRODUCTS: ProductCardData[] = [
     id: "local-grow-bags-hdpe",
     name: "UV-Stabilized HDPE & Nursery Grow Bags",
     slug: "uv-stabilized-hdpe-grow-bags",
-    regularPrice: 170,
+    regularPrice: 249,
     salePrice: 170,
     ratingAvg: 4.9,
     ratingCount: 142,

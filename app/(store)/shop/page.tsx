@@ -20,11 +20,12 @@ export default async function ShopPage({
   const page = Math.max(1, Number(sp.page || "1"));
   const pageSize = 12;
 
-  const { data: categories } = await supabaseAdmin
+  const { data: categories, error: categoriesError } = await supabaseAdmin
     .from("categories")
     .select("*")
     .eq("is_active", true)
     .order("display_order", { ascending: true });
+  if (categoriesError) console.error("Shop categories query failed:", categoriesError);
 
   let query = supabaseAdmin
     .from("products")
@@ -47,10 +48,11 @@ export default async function ShopPage({
   else if (sp.sort === "newest") query = query.order("created_at", { ascending: false });
   else query = query.order("is_best_seller", { ascending: false });
 
-  const { data: products, count: total } = await query.range(
+  const { data: products, count: total, error: productsError } = await query.range(
     (page - 1) * pageSize,
     page * pageSize - 1
   );
+  if (productsError) console.error("Shop products query failed:", productsError);
 
   const filteredLocal = LOCAL_CATALOG_PRODUCTS.filter((p) => {
     if (sp.category && p.category?.slug !== sp.category) return false;
@@ -71,7 +73,10 @@ export default async function ShopPage({
     category: p.category,
   }));
 
-  const allProducts = [...filteredLocal, ...dbProducts];
+  const allProducts =
+    productsError || categoriesError ? filteredLocal : dbProducts;
+  const displayedTotal =
+    productsError || categoriesError ? filteredLocal.length : total ?? 0;
 
   return (
     <Container className="py-20 lg:py-28">
@@ -81,7 +86,7 @@ export default async function ShopPage({
             {sp.search ? `Search: "${sp.search}"` : "Shop All Plants & Grow Bags"}
           </h1>
           <p className="mt-1 text-sm text-[var(--gn-text-muted)]">
-            Showing {(products || []).length} of {total ?? 0} products
+            Showing {allProducts.length} of {displayedTotal} products
           </p>
         </div>
 

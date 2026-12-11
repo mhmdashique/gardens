@@ -35,20 +35,20 @@ export function TestimonialSlider() {
   const next = () => setIndex((i) => (i + 1) % TESTIMONIALS.length);
 
   return (
-    <div className="mx-auto max-w-3xl rounded-3xl border border-[#e6e3da] bg-white p-8 text-center shadow-sm sm:p-10">
+    <div className="mx-auto max-w-3xl rounded-[30px] border border-[var(--gn-border)] bg-[var(--gn-surface)] p-8 text-center shadow-sm sm:p-10">
       <div className="flex justify-center gap-1 text-amber-500">
         {Array.from({ length: current.rating }).map((_, idx) => (
           <Star key={idx} className="h-4 w-4 fill-amber-400 text-amber-400" />
         ))}
       </div>
 
-      <blockquote className="mt-5 text-lg font-medium leading-relaxed text-[#172B23] sm:text-xl">
+      <blockquote className="mt-5 text-lg font-medium leading-relaxed text-[var(--gn-text)] sm:text-xl">
         &ldquo;{current.quote}&rdquo;
       </blockquote>
 
       <div className="mt-5">
-        <p className="text-sm font-bold text-[#123D2B]">{current.name}</p>
-        <p className="text-xs text-[#68766D]">{current.location} • Sample Customer Review</p>
+        <p className="text-sm font-bold text-[var(--gn-primary)]">{current.name}</p>
+        <p className="text-xs text-[var(--gn-text-muted)]">{current.location} • Sample Customer Review</p>
       </div>
 
       <div className="mt-6 flex items-center justify-center gap-3">
@@ -56,7 +56,7 @@ export function TestimonialSlider() {
           type="button"
           onClick={prev}
           aria-label="Previous testimonial"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e6e3da] text-[#123D2B] transition hover:bg-[#F7F8F2]"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--gn-border)] text-[var(--gn-primary)] transition hover:bg-[var(--gn-surface-sage)]"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -68,7 +68,7 @@ export function TestimonialSlider() {
               onClick={() => setIndex(idx)}
               aria-label={`Go to testimonial ${idx + 1}`}
               className={`h-2 rounded-full transition-all ${
-                idx === index ? "w-6 bg-[#123D2B]" : "w-2 bg-[#cfd8d1]"
+                idx === index ? "w-6 bg-[var(--gn-primary)]" : "w-2 bg-[var(--gn-border)]"
               }`}
             />
           ))}
@@ -77,7 +77,7 @@ export function TestimonialSlider() {
           type="button"
           onClick={next}
           aria-label="Next testimonial"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e6e3da] text-[#123D2B] transition hover:bg-[#F7F8F2]"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--gn-border)] text-[var(--gn-primary)] transition hover:bg-[var(--gn-surface-sage)]"
         >
           <ChevronRight className="h-4 w-4" />
         </button>

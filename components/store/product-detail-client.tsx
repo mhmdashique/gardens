@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { Heart, ShoppingBag, Zap, MessageCircle } from "lucide-react";
 import { useGuestStore } from "@/hooks/use-guest-store";
 import { formatINR } from "@/lib/utils";
+import {
+  GROW_BAG_SIZE_GUIDE,
+  GROW_BAG_VARIANT_ID_PREFIX,
+} from "@/lib/catalog-data";
 
 interface Variant {
   id: string;
@@ -42,15 +46,28 @@ export function ProductDetailClient({
 }) {
   const router = useRouter();
   const { addToCart, wishlist, toggleWishlist, addRecentlyViewed } = useGuestStore();
+  const growBagVariants: Variant[] =
+    product.pricingType === "PER_KG"
+      ? GROW_BAG_SIZE_GUIDE.map(({ size }) => ({
+          id: `${GROW_BAG_VARIANT_ID_PREFIX}${size}`,
+          name: size,
+          sku: `${product.sku}-${size.replace(/\s+/g, "")}`,
+          regularPrice: product.pricePerKg ?? product.regularPrice,
+          salePrice: null,
+          stock: product.availableStock,
+          imageUrl: null,
+        }))
+      : [];
+  const variants =
+    product.pricingType === "PER_KG" ? growBagVariants : product.variants;
   const [selectedImage, setSelectedImage] = useState(
     product.images[0]?.url ||
       "https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=900&q=80"
   );
   const [selectedVariant, setSelectedVariant] = useState<Variant | null>(
-    product.variants[0] ?? null
+    product.pricingType === "PER_KG" ? null : product.variants[0] ?? null
   );
   const [quantity, setQuantity] = useState(1);
-  const [weightKg, setWeightKg] = useState(1);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -61,11 +78,14 @@ export function ProductDetailClient({
   const activeRegular = selectedVariant ? selectedVariant.regularPrice : product.regularPrice;
   const activeSale = selectedVariant ? selectedVariant.salePrice : product.salePrice;
   const basePrice = activeSale ?? activeRegular;
-  const unitPrice =
-    product.pricingType === "PER_KG" && product.pricePerKg && !selectedVariant
-      ? product.pricePerKg * weightKg
+  const unitPrice = selectedVariant
+    ? basePrice
+    : product.pricingType === "PER_KG" && product.pricePerKg
+      ? product.pricePerKg
       : basePrice;
   const stock = selectedVariant ? selectedVariant.stock : product.availableStock;
+  const canPurchase =
+    stock > 0 && (product.pricingType !== "PER_KG" || selectedVariant !== null);
   const isWishlisted = mounted && wishlist.includes(product.id);
 
   const handleAdd = (goCheckout = false) => {
@@ -75,10 +95,10 @@ export function ProductDetailClient({
       name: product.name,
       slug: product.slug,
       imageUrl: selectedVariant?.imageUrl || selectedImage,
-      variantName: selectedVariant?.name ?? (product.pricingType === "PER_KG" ? `${weightKg} kg` : null),
+      variantName: selectedVariant?.name ?? null,
       unitPrice,
       quantity,
-      weightKg: product.pricingType === "PER_KG" ? weightKg : null,
+      weightKg: null,
     });
     if (goCheckout) {
       router.push("/checkout");
@@ -142,11 +162,13 @@ export function ProductDetailClient({
         </div>
 
         {/* Variants */}
-        {product.variants.length > 0 && (
+        {variants.length > 0 && (
           <div className="mt-6">
-            <p className="text-sm font-semibold">Select Option</p>
+            <p className="text-sm font-semibold">
+              {product.pricingType === "PER_KG" ? "Select Grow Bag Variant" : "Select Option"}
+            </p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {product.variants.map((v) => (
+              {variants.map((v) => (
                 <button
                   key={v.id}
                   type="button"
@@ -161,29 +183,6 @@ export function ProductDetailClient({
                   }`}
                 >
                   {v.name}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Per-kg selector */}
-        {product.pricingType === "PER_KG" && !selectedVariant && (
-          <div className="mt-6">
-            <p className="text-sm font-semibold">Select Weight (kg)</p>
-            <div className="mt-2 flex gap-2">
-              {[1, 2, 5, 10].map((w) => (
-                <button
-                  key={w}
-                  type="button"
-                  onClick={() => setWeightKg(w)}
-                  className={`rounded-xl border px-4 py-2 text-sm font-medium ${
-                    weightKg === w
-                      ? "border-[var(--gn-primary)] bg-[var(--gn-surface-sage)] text-[var(--gn-primary)]"
-                      : "border-[var(--gn-border)] bg-white"
-                  }`}
-                >
-                  {w} kg
                 </button>
               ))}
             </div>
@@ -212,9 +211,9 @@ export function ProductDetailClient({
 
           <button
             type="button"
-            disabled={stock <= 0}
+            disabled={!canPurchase}
             onClick={() => handleAdd(false)}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--gn-primary)] px-6 py-3.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-40"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--gn-primary)] px-6 py-3.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[var(--gn-border)] disabled:text-[var(--gn-text-muted)]"
           >
             <ShoppingBag className="h-4 w-4" />
             Add to Cart
@@ -222,9 +221,9 @@ export function ProductDetailClient({
 
           <button
             type="button"
-            disabled={stock <= 0}
+            disabled={!canPurchase}
             onClick={() => handleAdd(true)}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--gn-accent)] px-6 py-3.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:opacity-40"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--gn-accent)] px-6 py-3.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[var(--gn-border)] disabled:text-[var(--gn-text-muted)]"
           >
             <Zap className="h-4 w-4" />
             Buy Now

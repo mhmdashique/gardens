@@ -35,6 +35,7 @@ export function Footer() {
               <li><Link href="/support" className="hover:text-white">Help Center & FAQs</Link></li>
               <li><Link href="/support/ticket" className="hover:text-white">Track Support Ticket</Link></li>
               <li><Link href="/plant-finder" className="hover:text-white">Plant Finder Quiz</Link></li>
+              <li><Link href="/plant-care-tips" className="hover:text-white">Plant Care Tips</Link></li>
               <li><Link href="/contact" className="hover:text-white">Contact Us</Link></li>
             </ul>
           </div>

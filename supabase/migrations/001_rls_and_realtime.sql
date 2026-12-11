@@ -5,68 +5,68 @@
 -- Enable trigram extension for fast autocomplete product search
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
--- Full-text + trigram search indexes on products
-CREATE INDEX IF NOT EXISTS idx_products_name_trgm ON products USING gin (name gin_trgm_ops);
-CREATE INDEX IF NOT EXISTS idx_products_fts ON products USING gin (
-  to_tsvector('english', coalesce(name, '') || ' ' || coalesce(short_desc, '') || ' ' || coalesce(description, ''))
-);
+-- Full-text + trigram search indexes on products (if columns exist)
+DO $$
+BEGIN
+  IF to_regclass('public.products') IS NULL THEN
+    RAISE NOTICE 'Skipping product search indexes: public.products does not exist. Apply the base schema first.';
+  ELSIF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'short_desc'
+  ) AND EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'description'
+  ) THEN
+    IF EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'name'
+    ) THEN
+      EXECUTE 'CREATE INDEX IF NOT EXISTS idx_products_name_trgm ON public.products USING gin (name gin_trgm_ops)';
+      EXECUTE 'CREATE INDEX IF NOT EXISTS idx_products_fts ON public.products USING gin (to_tsvector(''english'', coalesce(name, '''') || '' '' || coalesce(short_desc, '''') || '' '' || coalesce(description, '''')))';
+    END IF;
+  ELSIF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'name'
+  ) THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS idx_products_name_trgm ON public.products USING gin (name gin_trgm_ops)';
+    EXECUTE 'CREATE INDEX IF NOT EXISTS idx_products_fts ON public.products USING gin (to_tsvector(''english'', coalesce(name, '''')))';
+  END IF;
+END $$;
 
 -- ============================================================================
--- Enable Row Level Security (RLS) on ALL tables
+-- Enable Row Level Security (RLS) on all listed tables that exist
 -- Browser never uses service_role key; Next.js server uses Prisma/service_role
 -- Admin browser subscribes to Realtime using a short-lived JWT with role = 'admin'
 -- ============================================================================
 
-ALTER TABLE roles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE permissions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE role_permissions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE admins ENABLE ROW LEVEL SECURITY;
-ALTER TABLE admin_sessions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
-ALTER TABLE customers ENABLE ROW LEVEL SECURITY;
-ALTER TABLE categories ENABLE ROW LEVEL SECURITY;
-ALTER TABLE products ENABLE ROW LEVEL SECURITY;
-ALTER TABLE product_images ENABLE ROW LEVEL SECURITY;
-ALTER TABLE product_variants ENABLE ROW LEVEL SECURITY;
-ALTER TABLE attribute_definitions ENABLE ROW LEVEL SECURITY;
-ALTER TABLE product_attributes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE product_faqs ENABLE ROW LEVEL SECURITY;
-ALTER TABLE inventory ENABLE ROW LEVEL SECURITY;
-ALTER TABLE inventory_batches ENABLE ROW LEVEL SECURITY;
-ALTER TABLE stock_movements ENABLE ROW LEVEL SECURITY;
-ALTER TABLE stock_reservations ENABLE ROW LEVEL SECURITY;
-ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
-ALTER TABLE order_items ENABLE ROW LEVEL SECURITY;
-ALTER TABLE order_status_history ENABLE ROW LEVEL SECURITY;
-ALTER TABLE order_notes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE abandoned_carts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE payments ENABLE ROW LEVEL SECURITY;
-ALTER TABLE refunds ENABLE ROW LEVEL SECURITY;
-ALTER TABLE webhook_events ENABLE ROW LEVEL SECURITY;
-ALTER TABLE coupons ENABLE ROW LEVEL SECURITY;
-ALTER TABLE coupon_usage ENABLE ROW LEVEL SECURITY;
-ALTER TABLE newsletter_subscribers ENABLE ROW LEVEL SECURITY;
-ALTER TABLE reviews ENABLE ROW LEVEL SECURITY;
-ALTER TABLE review_tokens ENABLE ROW LEVEL SECURITY;
-ALTER TABLE shipping_zones ENABLE ROW LEVEL SECURITY;
-ALTER TABLE shipping_pincodes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE shipping_methods ENABLE ROW LEVEL SECURITY;
-ALTER TABLE shipments ENABLE ROW LEVEL SECURITY;
-ALTER TABLE blog_categories ENABLE ROW LEVEL SECURITY;
-ALTER TABLE blog_posts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE faqs ENABLE ROW LEVEL SECURITY;
-ALTER TABLE static_pages ENABLE ROW LEVEL SECURITY;
-ALTER TABLE homepage_banners ENABLE ROW LEVEL SECURITY;
-ALTER TABLE homepage_sections ENABLE ROW LEVEL SECURITY;
-ALTER TABLE testimonials ENABLE ROW LEVEL SECURITY;
-ALTER TABLE store_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE contact_messages ENABLE ROW LEVEL SECURITY;
-ALTER TABLE support_tickets ENABLE ROW LEVEL SECURITY;
-ALTER TABLE ticket_messages ENABLE ROW LEVEL SECURITY;
-ALTER TABLE ticket_attachments ENABLE ROW LEVEL SECURITY;
-ALTER TABLE canned_replies ENABLE ROW LEVEL SECURITY;
-ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
-ALTER TABLE notification_preferences ENABLE ROW LEVEL SECURITY;
+DO $$
+DECLARE
+  tbl text;
+  rls_tables text[] := ARRAY[
+    'roles', 'permissions', 'role_permissions', 'admins', 'admin_sessions',
+    'audit_logs', 'customers', 'categories', 'products', 'product_images',
+    'product_variants', 'attribute_definitions', 'product_attributes',
+    'product_faqs', 'inventory', 'inventory_batches', 'stock_movements',
+    'stock_reservations', 'orders', 'order_items', 'order_status_history',
+    'order_notes', 'abandoned_carts', 'payments', 'refunds', 'webhook_events',
+    'coupons', 'coupon_usage', 'newsletter_subscribers', 'reviews',
+    'review_tokens', 'shipping_zones', 'shipping_pincodes', 'shipping_methods',
+    'shipments', 'blog_categories', 'blog_posts', 'faqs', 'static_pages',
+    'homepage_banners', 'homepage_sections', 'testimonials', 'store_settings',
+    'contact_messages', 'support_tickets', 'ticket_messages',
+    'ticket_attachments', 'canned_replies', 'notifications',
+    'notification_preferences'
+  ];
+BEGIN
+  FOREACH tbl IN ARRAY rls_tables LOOP
+    IF to_regclass(format('public.%I', tbl)) IS NULL THEN
+      RAISE NOTICE 'Skipping RLS for missing table public.%', tbl;
+    ELSE
+      EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', tbl);
+    END IF;
+  END LOOP;
+END $$;
+
 
 -- Admin-only Realtime read policies (JWT claim: app_role = 'admin')
 CREATE OR REPLACE FUNCTION is_admin_jwt() RETURNS boolean AS $$
@@ -84,22 +84,48 @@ DECLARE
   ];
 BEGIN
   FOREACH tbl IN ARRAY realtime_tables LOOP
-    EXECUTE format('DROP POLICY IF EXISTS "admin_realtime_select_%s" ON %I;', tbl, tbl);
-    EXECUTE format('CREATE POLICY "admin_realtime_select_%s" ON %I FOR SELECT USING (is_admin_jwt());', tbl, tbl);
+    IF to_regclass(format('public.%I', tbl)) IS NULL THEN
+      RAISE NOTICE 'Skipping Realtime policy for missing table public.%', tbl;
+    ELSE
+      EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', 'admin_realtime_select_' || tbl, tbl);
+      EXECUTE format(
+        'CREATE POLICY %I ON public.%I FOR SELECT USING (is_admin_jwt())',
+        'admin_realtime_select_' || tbl,
+        tbl
+      );
+    END IF;
   END LOOP;
 END $$;
 
 -- ============================================================================
 -- Supabase Realtime Publication
 -- ============================================================================
-ALTER PUBLICATION supabase_realtime ADD TABLE
-  orders,
-  order_items,
-  payments,
-  products,
-  inventory,
-  contact_messages,
-  support_tickets,
-  ticket_messages,
-  reviews,
-  notifications;
+DO $$
+DECLARE
+  tbl text;
+  realtime_tables text[] := ARRAY[
+    'orders', 'order_items', 'payments', 'products', 'inventory',
+    'contact_messages', 'support_tickets', 'ticket_messages', 'reviews', 'notifications'
+  ];
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime'
+  ) THEN
+    RAISE NOTICE 'Skipping Realtime publication setup: publication supabase_realtime does not exist.';
+    RETURN;
+  END IF;
+
+  FOREACH tbl IN ARRAY realtime_tables LOOP
+    IF to_regclass(format('public.%I', tbl)) IS NULL THEN
+      RAISE NOTICE 'Skipping Realtime publication for missing table public.%', tbl;
+    ELSIF NOT EXISTS (
+      SELECT 1 FROM pg_publication_tables
+      WHERE pubname = 'supabase_realtime'
+        AND schemaname = 'public'
+        AND tablename = tbl
+    ) THEN
+      EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', tbl);
+    END IF;
+  END LOOP;
+END $$;
+-- End of the optional RLS and Realtime setup.

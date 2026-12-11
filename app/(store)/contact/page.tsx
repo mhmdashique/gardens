@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Mail, Phone, MapPin, Send, CheckCircle2 } from "lucide-react";
 import { Container } from "@/components/ui/container";
 
@@ -38,160 +39,174 @@ export default function ContactPage() {
   };
 
   return (
-    <Container className="py-16 lg:py-24">
-      <section className="relative isolate overflow-hidden rounded-[32px] bg-[var(--gn-primary)] px-6 py-10 text-white shadow-xl shadow-emerald-950/10 sm:px-10 lg:px-14 lg:py-14">
-        <div aria-hidden="true" className="absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10" />
-        <div aria-hidden="true" className="absolute -bottom-36 right-24 h-72 w-72 rounded-full border border-white/10" />
-        <div className="relative max-w-3xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/85">
-            <Mail className="h-3.5 w-3.5" />
-            Get in touch
-          </span>
-          <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">Contact GreenNest</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-white/75 sm:text-base">
-            Have a question about plant care, bulk grow bag orders, or nursery visits? Reach out below.
-          </p>
+    <Container className="py-10 lg:py-16">
+      <section className="relative isolate overflow-hidden rounded-[30px]">
+        <Image
+          src="/Background image.jpg"
+          alt=""
+          fill
+          preload
+          sizes="100vw"
+          className="object-cover object-[center_34%] blur-[1px]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0c2e1f]/85 via-[#0c2e1f]/55 to-[#0c2e1f]/20" />
+        <div className="relative z-10 flex min-h-[230px] items-center px-6 py-10 sm:min-h-[270px] sm:px-10 lg:px-14">
+          <div className="max-w-2xl text-white">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-100">
+              GreenNest contact center
+            </p>
+            <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Contact Us</h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-white/80 sm:text-base">
+              Get in touch with us — we&apos;re happy to help.
+            </p>
+          </div>
         </div>
       </section>
 
-      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[0.85fr_1.5fr] lg:gap-8">
-        <aside className="space-y-4">
-          <div className="rounded-[26px] border border-[var(--gn-border)] bg-[var(--gn-surface)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6">
-            <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--gn-surface-sage)] text-[var(--gn-primary)]">
-                <MapPin className="h-5 w-5" />
-              </span>
-              <div>
-                <h2 className="font-semibold text-[var(--gn-primary)]">Nursery &amp; Dispatch Center</h2>
-                <p className="mt-2 text-sm leading-6 text-[var(--gn-text-muted)]">
-                  GreenNest Botanicals, Sarjapur Road, Bengaluru, Karnataka 560035
+      <section className="mt-12">
+        <div className="mb-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--gn-accent)]">
+            We&apos;re here to help
+          </p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--gn-primary)] sm:text-3xl">
+            Send us a message
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="rounded-[28px] border border-[var(--gn-border)] bg-[var(--gn-surface)] p-5 shadow-sm sm:p-8">
+            {sent ? (
+              <div className="py-8 text-center">
+                <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--gn-surface-sage)] text-emerald-700">
+                  <CheckCircle2 className="h-7 w-7" />
+                </span>
+                <h3 className="mt-4 text-2xl font-bold text-[var(--gn-primary)]">Message Received!</h3>
+                <p className="mt-2 text-sm text-[var(--gn-text-muted)]">
+                  Our team will reply to your email shortly.
                 </p>
               </div>
-            </div>
-          </div>
-          <div className="rounded-[26px] border border-[var(--gn-border)] bg-[var(--gn-surface)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6">
-            <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--gn-surface-sage)] text-[var(--gn-primary)]">
-                <Phone className="h-5 w-5" />
-              </span>
-              <div>
-                <h2 className="font-semibold text-[var(--gn-primary)]">Phone &amp; WhatsApp</h2>
-                <p className="mt-2 text-sm leading-6 text-[var(--gn-text-muted)]">+91 98765 43210</p>
-                <p className="mt-1 text-xs font-medium text-[var(--gn-text-muted)]">Mon–Sat, 9 AM – 6 PM</p>
-              </div>
-            </div>
-          </div>
-          <div className="rounded-[26px] border border-[var(--gn-border)] bg-[var(--gn-surface)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6">
-            <div className="flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--gn-surface-sage)] text-[var(--gn-primary)]">
-                <Mail className="h-5 w-5" />
-              </span>
-              <div>
-                <h2 className="font-semibold text-[var(--gn-primary)]">Email</h2>
-                <p className="mt-2 text-sm text-[var(--gn-text-muted)]">care@greennest.in</p>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        <section className="rounded-[28px] border border-[var(--gn-border)] bg-[var(--gn-surface)] p-6 shadow-lg shadow-emerald-950/5 sm:p-8 lg:p-10">
-          {sent ? (
-            <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl bg-[var(--gn-surface-sage)] px-6 py-12 text-center">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-emerald-600 shadow-sm">
-                <CheckCircle2 className="h-8 w-8" />
-              </span>
-              <h2 className="mt-5 text-2xl font-bold text-[var(--gn-primary)]">Message Received!</h2>
-              <p className="mt-2 max-w-sm text-sm leading-6 text-[var(--gn-text-muted)]">
-                Our team will reply to your email shortly.
-              </p>
-            </div>
-          ) : (
-            <>
-              <div className="mb-7">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--gn-accent)]">Send a message</p>
-                <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--gn-primary)] sm:text-3xl">
-                  We&apos;re here to help.
-                </h2>
-              </div>
+            ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 {error && (
-                  <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                     {error}
                   </p>
                 )}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <label className="block space-y-2 text-sm font-medium text-[var(--gn-primary)]">
-                    <span>Your Name *</span>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="block text-sm font-medium text-[var(--gn-primary)]">
+                    Your Name *
                     <input
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Your Name *"
-                      className="w-full rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-4 py-3 text-sm outline-none transition placeholder:text-[var(--gn-text-muted)]/70 focus:border-[var(--gn-accent)] focus:ring-4 focus:ring-emerald-600/10"
+                      placeholder="Your Name"
+                      className="mt-2 h-12 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-4 text-sm font-normal text-[var(--gn-text)] outline-none transition placeholder:text-[var(--gn-text-muted)]/70 focus:border-[var(--gn-accent)] focus:ring-4 focus:ring-emerald-600/10"
                     />
                   </label>
-                  <label className="block space-y-2 text-sm font-medium text-[var(--gn-primary)]">
-                    <span>Email Address *</span>
+                  <label className="block text-sm font-medium text-[var(--gn-primary)]">
+                    Your Email *
                     <input
                       required
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Email Address *"
-                      className="w-full rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-4 py-3 text-sm outline-none transition placeholder:text-[var(--gn-text-muted)]/70 focus:border-[var(--gn-accent)] focus:ring-4 focus:ring-emerald-600/10"
+                      placeholder="Email Address"
+                      className="mt-2 h-12 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-4 text-sm font-normal text-[var(--gn-text)] outline-none transition placeholder:text-[var(--gn-text-muted)]/70 focus:border-[var(--gn-accent)] focus:ring-4 focus:ring-emerald-600/10"
                     />
                   </label>
-                  <label className="block space-y-2 text-sm font-medium text-[var(--gn-primary)]">
-                    <span>Phone (Optional)</span>
+                  <label className="block text-sm font-medium text-[var(--gn-primary)]">
+                    Phone (Optional)
                     <input
+                      type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="Phone (Optional)"
-                      className="w-full rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-4 py-3 text-sm outline-none transition placeholder:text-[var(--gn-text-muted)]/70 focus:border-[var(--gn-accent)] focus:ring-4 focus:ring-emerald-600/10"
+                      placeholder="Phone Number"
+                      className="mt-2 h-12 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-4 text-sm font-normal text-[var(--gn-text)] outline-none transition placeholder:text-[var(--gn-text-muted)]/70 focus:border-[var(--gn-accent)] focus:ring-4 focus:ring-emerald-600/10"
                     />
                   </label>
-                  <label className="block space-y-2 text-sm font-medium text-[var(--gn-primary)]">
-                    <span>Subject *</span>
+                  <label className="block text-sm font-medium text-[var(--gn-primary)]">
+                    Subject *
                     <input
                       required
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      placeholder="Subject *"
-                      className="w-full rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-4 py-3 text-sm outline-none transition placeholder:text-[var(--gn-text-muted)]/70 focus:border-[var(--gn-accent)] focus:ring-4 focus:ring-emerald-600/10"
+                      placeholder="How can we help?"
+                      className="mt-2 h-12 w-full rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-4 text-sm font-normal text-[var(--gn-text)] outline-none transition placeholder:text-[var(--gn-text-muted)]/70 focus:border-[var(--gn-accent)] focus:ring-4 focus:ring-emerald-600/10"
                     />
                   </label>
                 </div>
-                <label className="block space-y-2 text-sm font-medium text-[var(--gn-primary)]">
-                  <span>How can we help you? *</span>
+
+                <label className="block text-sm font-medium text-[var(--gn-primary)]">
+                  Message *
                   <textarea
                     required
                     rows={5}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="How can we help you? *"
-                    className="w-full resize-y rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-4 py-3 text-sm outline-none transition placeholder:text-[var(--gn-text-muted)]/70 focus:border-[var(--gn-accent)] focus:ring-4 focus:ring-emerald-600/10"
+                    placeholder="Write your message..."
+                    className="mt-2 w-full resize-y rounded-xl border border-[var(--gn-border)] bg-[var(--gn-bg)] px-4 py-3 text-sm font-normal text-[var(--gn-text)] outline-none transition placeholder:text-[var(--gn-text-muted)]/70 focus:border-[var(--gn-accent)] focus:ring-4 focus:ring-emerald-600/10"
                   />
                 </label>
+
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[var(--gn-primary)] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--gn-primary)] px-7 py-3.5 text-sm font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:bg-[var(--gn-border)] disabled:text-[var(--gn-text-muted)]"
                 >
-                  <Send className="h-4 w-4" /> {loading ? "Sending..." : "Send Message"}
+                  {loading ? "Sending..." : "Send Message"} <Send className="h-4 w-4" />
                 </button>
               </form>
-            </>
-          )}
-        </section>
-      </div>
+            )}
+          </div>
 
-      <div className="mt-8 overflow-hidden rounded-[28px] border border-[var(--gn-border)] bg-[var(--gn-surface)] shadow-lg shadow-emerald-950/5">
+          <aside className="h-fit rounded-[26px] border border-[var(--gn-border)] bg-[var(--gn-surface-sage)] p-6 sm:p-7">
+            <h2 className="text-lg font-bold text-[var(--gn-primary)]">Get in Touch</h2>
+            <p className="mt-2 text-sm leading-6 text-[var(--gn-text-muted)]">
+              Our team is ready to help with your questions.
+            </p>
+            <div className="mt-6 space-y-5">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[var(--gn-primary)] shadow-sm">
+                  <Mail className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[var(--gn-primary)]">Email Us</p>
+                  <p className="mt-1 text-sm text-[var(--gn-text-muted)]">care@greennest.in</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[var(--gn-primary)] shadow-sm">
+                  <Phone className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[var(--gn-primary)]">Call Us</p>
+                  <p className="mt-1 text-sm text-[var(--gn-text-muted)]">+91 98765 43210</p>
+                  <p className="mt-1 text-xs text-[var(--gn-text-muted)]">Mon–Sat, 9 AM – 6 PM</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[var(--gn-primary)] shadow-sm">
+                  <MapPin className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[var(--gn-primary)]">Our Location</p>
+                  <p className="mt-1 text-sm leading-5 text-[var(--gn-text-muted)]">
+                    GreenNest Botanicals, Sarjapur Road, Bengaluru, Karnataka 560035
+                  </p>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <div className="mt-8 overflow-hidden rounded-[28px] border border-[var(--gn-border)] bg-[var(--gn-surface)] shadow-sm">
         <div className="flex items-center gap-3 border-b border-[var(--gn-border)] px-5 py-4 sm:px-6">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--gn-surface-sage)] text-[var(--gn-primary)]">
             <MapPin className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-[var(--gn-primary)]">Nursery &amp; Dispatch Center</h2>
+            <h2 className="text-sm font-semibold text-[var(--gn-primary)]">Visit Our Nursery</h2>
             <p className="mt-0.5 text-xs text-[var(--gn-text-muted)]">Sarjapur Road, Bengaluru, Karnataka 560035</p>
           </div>
         </div>

@@ -25,12 +25,43 @@ export async function POST(req: NextRequest) {
       return apiError("VALIDATION_ERROR", "Invalid credentials", 400);
     }
 
+    const supabaseUrl = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseSecret =
+      process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const hasSupabaseUrl = Boolean(supabaseUrl && !supabaseUrl.includes("your-project-ref"));
+    const hasSupabaseSecret = Boolean(
+      supabaseSecret && !/^(your-|placeholder)/i.test(supabaseSecret)
+    );
+    if (!hasSupabaseUrl || !hasSupabaseSecret) {
+      return apiError(
+        "SUPABASE_CONFIG_MISSING",
+        "Replace the Supabase placeholders in .env.local with real values, then restart the server.",
+        503
+      );
+    }
+
     const { identifier, password } = parsed.data;
-    const { data: admin } = await supabaseAdmin
+    const { data: admin, error: adminLookupError } = await supabaseAdmin
       .from("admins")
       .select("*, role:roles(name)")
       .or(`email.eq.${identifier.toLowerCase()},username.eq.${identifier}`)
-      .single();
+      .maybeSingle();
+
+    if (adminLookupError) {
+      console.error("Admin lookup failed:", adminLookupError);
+      if (adminLookupError.code === "PGRST205") {
+        return apiError(
+          "ADMIN_SCHEMA_MISSING",
+          "Admin login tables are missing. Run supabase/migrations/003_admin_auth_schema.sql in the Supabase SQL Editor.",
+          503
+        );
+      }
+      return apiError(
+        "ADMIN_DATABASE_UNAVAILABLE",
+        "Admin login storage is unavailable. Confirm the admins and roles tables exist and Supabase is configured.",
+        503
+      );
+    }
 
     if (!admin || !admin.is_active) {
       return apiError("INVALID_CREDENTIALS", "Invalid username/email or password", 401);
@@ -54,7 +85,7 @@ export async function POST(req: NextRequest) {
     }
 
     const sessionTokenHash = generateSecureToken(16);
-    const { data: session } = await supabaseAdmin
+    const { data: session, error: sessionError } = await supabaseAdmin
       .from("admin_sessions")
       .insert({
         admin_id: admin.id,
@@ -65,6 +96,22 @@ export async function POST(req: NextRequest) {
       })
       .select()
       .single();
+
+    if (sessionError) {
+      console.error("Admin session creation failed:", sessionError);
+      if (sessionError.code === "PGRST205") {
+        return apiError(
+          "ADMIN_SCHEMA_MISSING",
+          "Admin login tables are missing. Run supabase/migrations/003_admin_auth_schema.sql in the Supabase SQL Editor.",
+          503
+        );
+      }
+      return apiError(
+        "ADMIN_SESSION_STORAGE_UNAVAILABLE",
+        "Admin session storage is unavailable. Check the Supabase connection and admin schema.",
+        503
+      );
+    }
 
     await supabaseAdmin
       .from("admins")

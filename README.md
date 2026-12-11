@@ -8,25 +8,52 @@ A full-stack botanical e-commerce platform built with **Next.js (App Router, Typ
 - **Cashfree + COD Payments:** Server-side cart re-pricing, atomic stock reservation, Cashfree JS SDK checkout, and HMAC SHA256 webhook verification (`/api/payments/webhook`).
 
 ## Setup Instructions
-1. Copy `.env.example` to `.env` and fill in your Supabase, Database, Admin JWT, and Cashfree credentials.
+1. Copy `.env.example` to `.env.local` and fill in your Supabase, Database, Admin JWT, and Cashfree credentials. Next.js does not load `.env.example`.
 2. Install dependencies:
    ```bash
    npm install
    ```
-3. Push schema & run Supabase RLS/Realtime SQL:
+3. Create the application schema by running `supabase/migrations/002_care_tip_purchases.sql`,
+   `supabase/migrations/003_admin_auth_schema.sql`,
+   `supabase/migrations/004_admin_dashboard_schema.sql`, and
+   `supabase/migrations/005_admin_full_pages.sql` in the Supabase SQL Editor
+   before seeding. These migrations create the care-guide purchase table, admin
+   authentication, Auth-linked user profiles, the single-store product catalog,
+   inventory, orders, payments, shipping, support, and content tables. Then run
+   `supabase/migrations/001_rls_and_realtime.sql` for optional Realtime setup.
+4. Verify that every admin feature has its database support:
    ```bash
-   npx prisma db push
+   npm run db:check
+   ```
+   It compares the live Supabase schema with every table and column the admin
+   dashboard uses. If it reports missing items, apply the pending migration named
+   in its output and run it again.
+5. Seed the current catalog and homepage content:
+   ```bash
    npm run seed
    ```
-   Then run `supabase/migrations/001_rls_and_realtime.sql` in your Supabase SQL Editor.
-4. Start development server:
+6. Start development server:
    ```bash
    npm run dev
    ```
-5. Run unit tests:
+7. Run unit tests:
    ```bash
    npm test
    ```
+
+## Create an Admin Account
+After running `supabase/migrations/003_admin_auth_schema.sql`, run the command below to create
+`admin@example.test` with a generated one-time password. Save the password from
+the terminal output securely. Optionally set `ADMIN_EMAIL`, `ADMIN_USERNAME`,
+`ADMIN_NAME`, and `ADMIN_PASSWORD` in your local `.env.local`; a configured password
+must be at least 12 characters. Existing accounts require an explicit
+`ADMIN_PASSWORD` to prevent accidental password resets.
+
+```bash
+npm run admin:create
+```
+
+The script hashes the password before saving it and never uses a built-in default password.
 
 ## Cashfree Sandbox to Production Checklist
 - Set `CASHFREE_ENV=production` and `NEXT_PUBLIC_CASHFREE_ENV=production`.

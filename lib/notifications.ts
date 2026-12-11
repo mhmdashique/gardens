@@ -49,7 +49,7 @@ export function getNotificationRoute(type: string, entityId: string): string {
     case "security_alert":
       return `/admin/settings/security`;
     default:
-      return `/admin/notifications`;
+      return `/admin`;
   }
 }
 

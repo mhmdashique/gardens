@@ -33,12 +33,15 @@ export default async function CategoryPage({
 }) {
   const { slug } = await params;
 
-  const { data: category } = await supabaseAdmin
+  const { data: category, error: categoryError } = await supabaseAdmin
     .from("categories")
     .select("*")
     .eq("slug", slug)
     .eq("is_active", true)
     .single();
+  if (categoryError && categoryError.code !== "PGRST116") {
+    console.error("Category page category query failed:", categoryError);
+  }
 
   const localProducts = LOCAL_CATALOG_PRODUCTS.filter((p) => p.category?.slug === slug);
   const localCategory = localProducts[0]?.category ?? null;
@@ -62,8 +65,9 @@ export default async function CategoryPage({
     category?: { name: string; slug: string } | null;
   }> = [];
 
+  let useLocalProducts = !category;
   if (category) {
-    const { data: products } = await supabaseAdmin
+    const { data: products, error } = await supabaseAdmin
       .from("products")
       .select(
         "*, category:categories(name, slug), images:product_images(url, sort_order), inventory(available)"
@@ -72,8 +76,13 @@ export default async function CategoryPage({
       .eq("status", "PUBLISHED")
       .is("deleted_at", null);
 
+    if (error) {
+      console.error("Category page products query failed:", error);
+      useLocalProducts = true;
+    }
     dbProducts = products || [];
   }
+  const displayedProducts = useLocalProducts ? localProducts : dbProducts;
 
   return (
     <Container className="py-20 lg:py-28">
@@ -93,7 +102,7 @@ export default async function CategoryPage({
         )}
       </div>
 
-      {localProducts.length === 0 && dbProducts.length === 0 && (
+      {displayedProducts.length === 0 && (
         <div className="mt-10 rounded-2xl border border-[var(--gn-border)] bg-[var(--gn-surface)] p-12 text-center">
           <p className="text-lg font-semibold text-[var(--gn-primary)]">Coming soon</p>
           <p className="mt-1 text-sm text-[var(--gn-text-muted)]">
@@ -109,10 +118,8 @@ export default async function CategoryPage({
       )}
 
       <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {localProducts.map((p) => (
-          <ProductCard key={p.id} product={p} />
-        ))}
-        {dbProducts.map((p) => (
+        {displayedProducts.map((p) =>
+          "regular_price" in p ? (
           <ProductCard
             key={p.id}
             product={{
@@ -128,7 +135,10 @@ export default async function CategoryPage({
               category: p.category,
             }}
           />
-        ))}
+          ) : (
+            <ProductCard key={p.id} product={p} />
+          )
+        )}
       </div>
 
       {slug === "grow-bags" && (
